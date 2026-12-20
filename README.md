@@ -5,8 +5,8 @@ It is organized into three module namespaces:
 
 | Namespace | Folder | Contents |
 | --- | --- | --- |
-| `xp::core` | `core/` | Common macros (`XP.h`): asserts, `XP_UNUSED`, and the `XP_NO_COPY`/`XP_NO_MOVE`/`XP_DEFAULT_*`/`XP_CUSTOM_*` copy/move family. Math, threads, and locks are planned here. |
-| `xp::sys` | `sys/` | Operating-system abstractions: `Window` (GLFW window + ImGui UI, driving an `xp::vulkan::Swapchain`) and `File` (lazy file loader). |
+| `xp::core` | `core/` | Common macros (`XP.h`): asserts, `XP_UNUSED`, and the `XP_NO_COPY`/`XP_NO_MOVE`/`XP_DEFAULT_*`/`XP_CUSTOM_*` copy/move family. `NVSet` (ordered name-value configuration sets) and `RNG` (pcg-based random number generator). |
+| `xp::sys` | `sys/` | Operating-system abstractions: `Window` (GLFW window + ImGui UI, driving an `xp::vulkan::Swapchain`), `File` (lazy file loader), `ThreadPool`, and `Spinlock`/`RWSpinlock`. |
 | `xp::vulkan` | `vulkan/` | Vulkan-HPP (`vk::raii`) resources: `Context` (instance, device, single queue), `Swapchain` (dynamic rendering, two frames in flight), `Image`, `Shader`, and `ComputePipeline`. |
 
 The `imgui/` folder holds the ImGui GLFW/Vulkan backends used by `sys/Window`.

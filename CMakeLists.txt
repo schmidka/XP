@@ -12,8 +12,13 @@ add_library(xp_core STATIC
   imgui/imgui_impl_vulkan.cpp
 
   sys/File.cpp
-
+  sys/Spinlock.cpp
+  sys/RWSpinlock.cpp
+  sys/ThreadPool.cpp
   sys/Window.cpp
+
+  core/NVSet.cpp
+  core/RNG.cpp
 )
 
 add_library(xp::core ALIAS xp_core)
@@ -24,6 +29,13 @@ target_compile_definitions(xp_core PUBLIC
   VULKAN_HPP_HANDLE_ERROR_OUT_OF_DATE_AS_SUCCESS)
 target_link_libraries(xp_core
   PUBLIC glfw imgui Vulkan::Vulkan)
+
+# core/RNG uses pcg. pcg is a third-party library owned by the consuming
+# application, so only link it when the app has already defined the target
+# (e.g. via its own 3rdparty/ before add_subdirectory(xp)).
+if (TARGET pcg::pcg)
+  target_link_libraries(xp_core PUBLIC pcg::pcg)
+endif()
 set_target_properties(xp_core PROPERTIES FOLDER "xp")
 
 if (MSVC)
@@ -39,7 +51,12 @@ set(headers
   imgui/imgui_impl_glfw.h
   imgui/imgui_impl_vulkan.h
   core/XP.h
+  core/NVSet.h
+  core/RNG.h
   sys/File.h
+  sys/Spinlock.h
+  sys/RWSpinlock.h
+  sys/ThreadPool.h
   sys/Window.h
   vulkan/Context.h
   vulkan/Swapchain.h
