@@ -210,7 +210,8 @@ void Context::endSingleUseCommands(vk::raii::CommandBuffer buffer) {
   submitInfo.pCommandBuffers    = &cb;
   auto fence = vk::raii::Fence(*m_device, vk::FenceCreateInfo{});
   m_queue->submit(submitInfo, *fence);
-  m_device->waitForFences({*fence}, VK_TRUE, UINT64_MAX);
+  XP_ASSERT(m_device->waitForFences({*fence}, VK_TRUE, UINT64_MAX) ==
+            vk::Result::eSuccess);
   // Resetting the pool frees the command buffer; safe after the fence wait.
   m_singleUsePool->reset();
 }

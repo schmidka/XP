@@ -71,7 +71,6 @@ Window::Window(xp::vulkan::Context* context,
   // ImGui setup.
   IMGUI_CHECKVERSION();
   ImGui::CreateContext();
-  ImGui::StyleColorsDark();
 
   ImGui_ImplGlfw_InitForVulkan(m_window, true);
   ImGui_ImplVulkan_InitInfo initInfo{};

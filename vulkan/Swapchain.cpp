@@ -101,7 +101,8 @@ void Swapchain::createOrResize(vk::Extent2D extent) {
 
 Swapchain::Result Swapchain::acquire() {
   auto& s = slot();
-  m_context->device().waitForFences({*s.fence}, VK_TRUE, UINT64_MAX);
+  XP_ASSERT(m_context->device().waitForFences({*s.fence}, VK_TRUE,
+                                              UINT64_MAX) == vk::Result::eSuccess);
 
   const auto [result, imageIndex] =
       m_swapchain->acquireNextImage(UINT64_MAX, *s.imageAvailable, nullptr);
