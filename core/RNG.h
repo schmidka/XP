@@ -1,17 +1,16 @@
 #pragma once
 
 #include <cstdint>
-#include <pcg_random.hpp>
 
 namespace xp::core {
 
 //////////////////////////////////////
 // RNG
 //
-// Simple random number generator
+// Based on xoshiro256**
 class RNG {
 public:
-  RNG(uint64_t seqNr);
+  RNG(uint64_t seed);
   virtual ~RNG() = default;
 
   // Generate float in [0, 1)
@@ -24,7 +23,9 @@ public:
   uint32_t nextUInt32(uint32_t max);
 
 private:
-  pcg32_fast m_state;
+  uint64_t nextUInt64();
+
+  uint64_t m_state[4];
 };
 
 }  // namespace xp::core

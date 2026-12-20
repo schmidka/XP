@@ -29,13 +29,6 @@ target_compile_definitions(xp_core PUBLIC
   VULKAN_HPP_HANDLE_ERROR_OUT_OF_DATE_AS_SUCCESS)
 target_link_libraries(xp_core
   PUBLIC glfw imgui Vulkan::Vulkan)
-
-# core/RNG uses pcg. pcg is a third-party library owned by the consuming
-# application, so only link it when the app has already defined the target
-# (e.g. via its own 3rdparty/ before add_subdirectory(xp)).
-if (TARGET pcg::pcg)
-  target_link_libraries(xp_core PUBLIC pcg::pcg)
-endif()
 set_target_properties(xp_core PROPERTIES FOLDER "xp")
 
 if (MSVC)
