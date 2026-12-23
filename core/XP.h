@@ -2,6 +2,8 @@
 // Common functionality for the xp vulkan library. Keep brief.
 
 #include <cassert>
+#include <cstdio>
+#include <cstdlib>
 
 #ifdef POSIX
 // For debug break
@@ -14,6 +16,13 @@
 // Asserts.
 #define XP_ASSERT assert
 #define XP_STATIC_ASSERT static_assert
+
+// Print a fatal error and abort, in all build configurations.
+#define XP_FATAL(fmt, ...)                                            \
+  do {                                                                \
+    std::fprintf(stderr, "[xp] fatal: " fmt "\n", ##__VA_ARGS__);     \
+    std::abort();                                                     \
+  } while (0)
 
 // Debug break
 #ifdef _MSC_VER

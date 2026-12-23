@@ -3,6 +3,8 @@
 #include <cstddef>
 #include <filesystem>
 #include <span>
+#include <string>
+#include <string_view>
 #include <vector>
 
 namespace xp::sys {
@@ -12,7 +14,9 @@ namespace xp::sys {
 //
 // File abstraction that lazily loads a file when requested via a call to read.
 // Aimed at reading shaders right now. Will see how this works out once
-// textures are a thing. Currently not thread-safe, read-only.
+// textures are a thing. The instance interface is read-only and not
+// thread-safe; one-shot text reads and atomic writes are provided as
+// statics for callers that do not need lazy loading.
 class File {
 public:
   // Possible states of a file
@@ -29,6 +33,16 @@ public:
 
   File(const std::filesystem::path& path);
   virtual ~File() = default;
+
+  // Read the whole file into a string. Returns false if the file is
+  // missing, unreadable, or fails mid-read; an empty file succeeds
+  // with an empty string.
+  static bool readText(const std::filesystem::path& path, std::string& contents);
+
+  // Write contents to a temporary file next to `path`, then rename it
+  // over `path`, creating parent directories as needed. Aborts on
+  // failure, leaving any previous file at `path` untouched.
+  static void writeTextAtomically(const std::filesystem::path& path, std::string_view contents);
 
   // Get the file data. The first call to this function will load the file
   // into memory

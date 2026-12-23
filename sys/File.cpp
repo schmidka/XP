@@ -50,6 +50,46 @@ File::File(const std::filesystem::path& path) : m_path(path), m_size(0) {
   m_state = EState::Unloaded;
 }
 
+bool File::readText(const std::filesystem::path& path, std::string& contents) {
+  File file(path);
+  auto data = file.read();
+  if (file.state() != EState::Loaded) {
+    return false;
+  }
+  contents.assign(data.data(), data.size());
+  return true;
+}
+
+void File::writeTextAtomically(const std::filesystem::path& path, std::string_view contents) {
+  std::error_code ec;
+  auto            parent = path.parent_path();
+  if (!parent.empty()) {
+    std::filesystem::create_directories(parent, ec);
+    if (ec) {
+      XP_FATAL("could not create directory for file: %s", parent.string().c_str());
+    }
+  }
+
+  auto tempPath = path;
+  tempPath += ".tmp";
+  {
+    std::ofstream out(tempPath, std::ios::binary | std::ios::trunc);
+    if (!out) {
+      XP_FATAL("could not open file for writing: %s", tempPath.string().c_str());
+    }
+    out.write(contents.data(), std::streamsize(contents.size()));
+    out.flush();
+    if (!out) {
+      XP_FATAL("failed writing file: %s", tempPath.string().c_str());
+    }
+  }
+
+  std::filesystem::rename(tempPath, path, ec);
+  if (ec) {
+    XP_FATAL("could not replace file: %s", path.string().c_str());
+  }
+}
+
 std::span<const char> File::read() {
   // If the file is not yet loaded, do so now.
   if (m_state == EState::Unloaded) {

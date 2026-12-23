@@ -12,6 +12,8 @@ add_library(xp_core STATIC
   imgui/imgui_impl_vulkan.cpp
 
   sys/File.cpp
+  $<$<BOOL:${WIN32}>:sys/PathsWindows.cpp>
+  $<$<NOT:$<BOOL:${WIN32}>>:sys/PathsPosix.cpp>
   sys/Spinlock.cpp
   sys/RWSpinlock.cpp
   sys/ThreadPool.cpp
@@ -47,6 +49,7 @@ set(headers
   core/NVSet.h
   core/RNG.h
   sys/File.h
+  sys/Paths.h
   sys/Spinlock.h
   sys/RWSpinlock.h
   sys/ThreadPool.h
